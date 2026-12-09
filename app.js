@@ -62,6 +62,23 @@ B:[
 {id:'b6',n:'Kuş-köpek (bird-dog)',g:'Kor',h:'Dört ayak üstü. Karşı kol ve bacağı uzat, 2 sn bekle.',t:'Kalçan yana kaymasın.',q:'bird dog egzersizi nasıl yapılır',p:['2 × 6/taraf','3 × 8/taraf','3 × 10/taraf']},
 {id:'b7',n:'Diz üstü yan plank',g:'Kor',h:'Dirsek omuz altında, kalçayı kaldır.',t:'Vücut tek çizgi.',q:'diz üstü yan plank nasıl yapılır',p:['2 × 15 sn/taraf','3 × 20 sn/taraf','3 × 30 sn/taraf']}]
 };
+const STEPS={
+a1:["Ayaklar omuz genişliğinde, bench’e sırtın dönük, dambılı göğsünde tut.","Kalçanı geriye iterek yavaşça otur, bench’e değer değmez kalk.","Dizler ayak ucuyla aynı yöne baksın, sırt düz kalsın."],
+a2:["Bench’e sırtüstü uzan, ayaklar yerde, dambıllar göğüs hizasında.","Dambılları nefes vererek yukarı it, kollar neredeyse düzelsin.","Yavaşça göğüs hizasına indir. Belini zorlama."],
+a3:["Bir elin ve aynı taraf dizin bench’te, sırt yere paralel ve düz.","Diğer elindeki dambılı dirseğinle kalçana doğru çek.","Yavaşça indir. Setin yarısında tarafı değiştir."],
+a4:["Sırtüstü yat, dizler bükük, ayaklar kalça genişliğinde.","Topuklarından iterek kalçanı kaldır, üstte 1 sn sık.","Yavaşça indir. Belini kavislendirme."],
+a5:["Sırtüstü yat, kollar tavana, dizler 90° havada.","Bir kolu ve karşı bacağı yavaşça uzat, belin yerden kalkmasın.","Başlangıca dön, diğer tarafa geç."],
+a6:["Dirsekler omuz altında, dizler yerde.","Baştan dizlere kadar düz bir çizgi kur, karnını sık.","Nefes alıp vererek süreyi tamamla."],
+b1:["Alçak bir bench’in karşısında dur.","Bir ayağınla bench’e çık, kalçanı sıkarak ayağa kalk.","Kontrollü in. Tekrarları bitirip bacağı değiştir."],
+b2:["Bench’i dik ayarla, sırtını tamamen yasla.","Dambılları omuz hizasından yukarı it.","Yavaşça indir. Boynun gerilirse yan kaldırışa geç."],
+b3:["Ayakta, dambıllar yanlarda, dirsekler hafif bükük.","Kolları omuz hizasına kadar yana kaldır.","Yavaşça indir, omuzlarını kulağına çekme."],
+b4:["Ayakta, avuç içleri birbirine dönük.","Dirsekleri sabit tutarak dambılları omuza çek.","Yavaşça indir, gövdeyi sallama."],
+b5:["Bench’e sırtüstü uzan, dambılları göğsün üstünde tut.","Dirsekleri sabit tutarak dambılları alnının arkasına indir.","Kolunu uzatarak yukarı it. Ağrı olursa dur."],
+b6:["Dört ayak üstü ol, eller omuz altında.","Bir kolu ve karşı bacağı uzat, 2 sn bekle.","Başlangıca dön, tarafı değiştir. Kalçan yana kaymasın."],
+b7:["Yan yat, dirsek omuz altında, dizler bükük.","Kalçanı kaldırıp baştan dize düz çizgi yap.","Süreyi tamamla, sonra tarafı değiştir."]};
+[].concat(EX.A,EX.B).forEach(e=>e.s=STEPS[e.id]);
+const stepsHtml=e=>`<ol style="margin:0;padding-left:20px">${e.s.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ol><p class="muted small" style="margin-top:6px"><b>İpucu:</b> ${e.t}</p>`;
+const vidLink=e=>`<a class="small" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.q)}" target="_blank" rel="noopener" style="font-weight:600">Video ara (YouTube)</a>`;
 const PH=[
 {n:'1',t:'Alışkanlık',w:'1–4. hafta',m:25,d:'Amaç yalnızca düzen kurmak. Ağırlıklar hafif, tekrarın son ikisi rahat gelmeli.'},
 {n:'2',t:'Temel kuvvet',w:'5–10. hafta',m:35,d:'Set sayısı 3’e çıkar. Tüm tekrarlar temizse ağırlığı bir kademe artır.'},
@@ -182,7 +199,7 @@ function viewProgram(){
   h+=`<section class="card"><div class="eyebrow" style="margin-bottom:8px">Haftalık düzen</div><div class="week">${[1,2,3,4,5,6,0].map(w=>{const p=planOf(w);return `<div class="day ${p==='A'||p==='B'?'plan':''}"><i style="font-family:var(--fd);font-weight:800;color:var(--ink)">${p==='W'?'Y':p==='R'?'D':p}</i>${DAYN[w]}</div>`}).join('')}</div><p class="muted small" style="margin-top:12px">A, B: antrenman. Y: yürüyüş ve mobilite. D: dinlenme.</p></section>`;
   h+=`<section class="card"><h2 style="margin-bottom:12px">Fazlar</h2><div class="tl">${PH.map((f,i)=>`<div class="ph ${i===cur?'now':''}"><div class="n">${f.n}</div><div><b>${f.t}</b> <span class="muted small">· ${f.w} · ~${f.m} dk</span><p class="muted small">${f.d}</p></div></div>`).join('')}</div></section>`;
   h+=`<section class="card"><div class="row between" style="margin-bottom:6px"><h2>Hareketler</h2><div class="chips"><button class="chip ${pt==='A'?'on':''}" data-act="pt" data-v="A">Antrenman A</button><button class="chip ${pt==='B'?'on':''}" data-act="pt" data-v="B">Antrenman B</button></div></div><p class="muted small" style="margin-bottom:6px">Set ve tekrarlar ${cur<0?'Faz 1':'şu anki faz'} için.</p>
-  ${EX[pt].map(e=>`<div class="exrow" style="align-items:flex-start"><div class="exico">${ic(GICON[e.g]||'dumb')}</div><div class="t"><b>${e.n}</b><p class="small muted">${e.h} ${e.t}</p><a class="small" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.q)}" target="_blank" rel="noopener" style="font-weight:600">Videoyla izle</a></div><span class="sets">${e.p[ph]}</span></div>`).join('')}</section>`;
+  ${EX[pt].map(e=>`<div class="exrow" style="align-items:flex-start"><div class="exico">${ic(GICON[e.g]||'dumb')}</div><div class="t"><b>${e.n}</b><div class="small muted" style="margin-top:4px">${stepsHtml(e)}</div><p style="margin-top:6px">${vidLink(e)}</p></div><span class="sets">${e.p[ph]}</span></div>`).join('')}</section>`;
   h+=`<section class="card"><h2>İlerleme kuralı</h2><p class="muted small" style="margin-top:6px">Bir hareketin tüm setlerini temiz formla bitirdiysen ve iki antrenman üst üste kolay geldiyse ağırlığı bir kademe artır. Form bozuluyorsa artırma, düşür. Her antrenmandan sonra “iyi hissediyorum” demelisin, bitkin değil.</p></section>
   <div class="note"><b>Belin ve boynun için:</b> Programa koymadığım hareketler: mekik, ağır yerden kaldırma, başın arkasında ağırlık, zıplama. Her harekette bel doğal kavisinde, çene hafif içte. Fıtık tanısı ya da şüphen varsa programı fizyoterapistine göster. Bu plan genel bir başlangıçtır, tıbbi tavsiye değildir.</div>`;
   return h;
@@ -250,7 +267,7 @@ function drawPlayer(){
     body=`<div class="pbody"><span class="badge">${w?'Isınma · 5 dk':'Esneme · 5 dk'}</span><h1>${w?'Önce ısın':'Yavaşça esne'}</h1><div class="cue">${(w?WARM:COOL).map(x=>`<p style="padding:6px 0">${x}</p>`).join('')}</div></div><button class="btn" data-act="${w?'next':'finish'}">${w?'Isındım, başla':'Antrenmanı bitir'}</button>`;
   }else{
     const last=P.i===n-1&&P.set===st.sets;
-    body=`<div class="pbody"><span class="badge">${st.e.g} · Hareket ${P.i}/${n-1}</span><h1>${st.e.n}</h1><div><div class="eyebrow">Set</div><div class="setbig">${P.set}<span class="muted" style="font-size:1.6rem">/${st.sets}</span></div></div><div class="cue"><b style="font-family:var(--fd);font-size:1.4rem">${st.reps}</b></div><div class="cue"><p>${st.e.h}</p><p class="muted small" style="margin-top:6px">${st.e.t}</p></div><a class="small" href="https://www.youtube.com/results?search_query=${encodeURIComponent(st.e.q)}" target="_blank" rel="noopener" style="font-weight:600">Videoyla izle</a></div><button class="btn" data-act="setdone">${ic('check')}${last?'Son seti bitirdim':'Seti bitirdim'}</button>`;
+    body=`<div class="pbody"><span class="badge">${st.e.g} · Hareket ${P.i}/${n-1}</span><h1>${st.e.n}</h1><div><div class="eyebrow">Set</div><div class="setbig">${P.set}<span class="muted" style="font-size:1.6rem">/${st.sets}</span></div></div><div class="cue"><b style="font-family:var(--fd);font-size:1.4rem">${st.reps}</b></div><div class="cue">${stepsHtml(st.e)}</div></div><button class="btn" data-act="setdone">${ic('check')}${last?'Son seti bitirdim':'Seti bitirdim'}</button>`;
   }
   el.innerHTML=top+body;
 }
