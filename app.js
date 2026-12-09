@@ -77,6 +77,16 @@ b5:["Bench’e sırtüstü uzan, dambılları göğsün üstünde tut.","Dirsekl
 b6:["Dört ayak üstü ol, eller omuz altında.","Bir kolu ve karşı bacağı uzat, 2 sn bekle.","Başlangıca dön, tarafı değiştir. Kalçan yana kaymasın."],
 b7:["Yan yat, dirsek omuz altında, dizler bükük.","Kalçanı kaldırıp baştan dize düz çizgi yap.","Süreyi tamamla, sonra tarafı değiştir."]};
 [].concat(EX.A,EX.B).forEach(e=>e.s=STEPS[e.id]);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EXBASE={A:EX.A.slice(),B:EX.B.slice()};
+const ALT={
+a4:{id:'a4k',n:'Kalça itişi (hip thrust)',g:'Kalça',h:'',t:'Üstte kalçanı sık, belini kavislendirme.',q:'dumbbell hip thrust bench nasıl yapılır',p:['2 × 10','3 × 10','3 × 12'],s:['Sırtının üst kısmını bench kenarına yasla, dizler bükük, dambıl kalçanın üstünde.','Topuklarından iterek kalçanı yukarı kaldır, üstte kalçanı sık.','Çeneni hafif içe al, yavaşça in. Belini kavislendirme.']},
+b4:{id:'b4k',n:'Sumo squat',g:'Bacak',h:'',t:'Dizler ayak ucuyla aynı yöne baksın.',q:'dumbbell sumo squat nasıl yapılır',p:['2 × 10','3 × 10','3 × 12'],s:['Ayaklar omuzdan geniş, ayak uçları dışa dönük, dambılı iki elle önünde tut.','Dizler ayak ucuna bakacak şekilde kalçanı aşağı indir.','Topuklarından iterek kalk, üstte kalçanı sık.']},
+b5:{id:'b5k',n:'Eşek tekmesi (donkey kick)',g:'Kalça',h:'',t:'Belini çökertme, hareketi kalçayla yap.',q:'donkey kick nasıl yapılır',p:['2 × 10/taraf','3 × 12/taraf','3 × 15/taraf'],s:['Dört ayak üstü ol, eller omuz altında.','Bir bacağını dizi bükük şekilde tavana doğru it.','Kalçanı sık, yavaşça indir. Tarafı değiştir.']}};
+const GOALS=[['genel','Genel fitlik','Tüm vücut, bel ve boyun dostu başlangıç.'],['kalca','Karın ve kalça odaklı','Kalça ve bacak ağırlıklı, kor çalışması yüksek.']];
+function applyGoal(){const k=S.profile&&S.profile.goal==='kalca';EX.A=EXBASE.A.map(e=>k&&ALT[e.id]?ALT[e.id]:e);EX.B=EXBASE.B.map(e=>k&&ALT[e.id]?ALT[e.id]:e)}
+applyGoal();
+let editing=false,pn=null,pg=(S.profile&&S.profile.goal)||'genel';
 const stepsHtml=e=>`<ol style="margin:0;padding-left:20px">${e.s.map(x=>`<li style="margin:4px 0">${x}</li>`).join('')}</ol><p class="muted small" style="margin-top:6px"><b>İpucu:</b> ${e.t}</p>`;
 const vidLink=e=>`<a class="small" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.q)}" target="_blank" rel="noopener" style="font-weight:600">Video ara (YouTube)</a>`;
 const PH=[
@@ -154,7 +164,7 @@ function streak(){
 function hello(){
   const h=new Date().getHours(),g=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar';
   const t=new Date().toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
-  return `<div class="hello"><p class="muted" style="font-weight:600">${t}</p><h1>${g}</h1></div>`;
+  return `<div class="hello"><p class="muted" style="font-weight:600">${t}</p><h1>${g}${S.profile&&S.profile.name?', '+esc(S.profile.name):''}</h1></div>`;
 }
 function quoteCard(){
   return `<section class="card"><div class="eyebrow">Günün mesajı</div><p class="quote" data-quote>${dayMsg()}</p><button class="btn soft sm" data-act="newmsg">${ic('refresh')}Başka mesaj</button></section>`;
@@ -232,8 +242,17 @@ function viewProgress(){
   <p class="muted small" style="margin-top:8px">Bel ve boyun hassasiyetinde sırtüstü ve serbest stil genelde rahattır. Kurbağalamada başı yukarıda tutmak boynu yorabilir, bunu hocana söyle.</p></section>`;
   return h;
 }
+function profileCard(){const p=S.profile||{},g=(GOALS.find(x=>x[0]===p.goal)||GOALS[0])[1];return `<section class="card"><div class="row between"><div><div class="eyebrow">Profil</div><b>${esc(p.name||'-')}</b><p class="muted small">${g}</p></div><button class="btn soft sm" data-act="editprofile">Düzenle</button></div></section>`}
+function viewOnboard(){
+  const p=S.profile||{},nm=pn!==null?pn:(p.name||'');
+  return `<div class="hello"><p class="muted" style="font-weight:600">Hoş geldin</p><h1>Önce seni tanıyalım</h1></div>
+  <section class="card"><h2>Adın</h2><div class="fields" style="grid-template-columns:1fr"><div><label for="pname">İsim</label><input id="pname" type="text" autocomplete="given-name" maxlength="30" value="${esc(nm)}" placeholder="Adın"></div></div></section>
+  <section class="card"><h2>Hedefin</h2><div class="stack" style="margin-top:10px">${GOALS.map(([id,t,d])=>`<button class="card tight" style="text-align:left;border:2px solid ${pg===id?'var(--accent)':'var(--line)'}" data-act="goal" data-v="${id}"><b>${t}</b><p class="muted small">${d}</p></button>`).join('')}</div></section>
+  <div class="note">Sağlık sorunun varsa (bel, boyun, hamilelik gibi) başlamadan önce doktoruna danış. Program genel bir başlangıçtır, tıbbi tavsiye değildir.</div>
+  <button class="btn" data-act="saveprofile">Başla</button>`;
+}
 function viewMot(){
-  return `<div class="head"><h1>Motivasyon</h1></div>${quoteCard()}
+  return `<div class="head"><h1>Motivasyon</h1></div>${quoteCard()}${profileCard()}
   <section class="card"><h2 style="margin-bottom:4px">Alışkanlık için 6 ipucu</h2>${TIPS.map(([a,b])=>`<div class="tip"><b>${a}</b><p class="muted small">${b}</p></div>`).join('')}</section>
   <section class="card"><h2>Kilit ekranı görselleri</h2><p class="muted small" style="margin:4px 0 12px">Görsele uzun bas ve “Fotoğraflara ekle” de. Olmazsa ekran görüntüsü al, sonra duvar kâğıdı yap.</p><div class="walls" id="walls"></div></section>`;
 }
@@ -289,6 +308,7 @@ function playerAct(a){
 const TABS=[['bugun','Bugün','sun'],['program','Program','plan'],['ilerleme','İlerleme','chart'],['motivasyon','Motivasyon','heart']];
 let tab='bugun';
 function render(){
+  if(!S.profile||editing){$('#app').innerHTML=`<div class="stack">${viewOnboard()}</div>`;$('#nav').innerHTML='';return}
   const v={bugun:viewBugun,program:viewProgram,ilerleme:viewProgress,motivasyon:viewMot}[tab]();
   $('#app').innerHTML=`<div class="stack">${v}</div>`;
   $('#nav').innerHTML=TABS.map(([id,l,i])=>`<button data-tab="${id}" ${id===tab?'aria-current="page"':''}>${ic(i)}<span>${l}</span></button>`).join('');
@@ -304,6 +324,9 @@ document.addEventListener('click',e=>{
   else if(a==='walked'){S.done[key(new Date())]=1;save();render()}
   else if(a==='undo'){delete S.done[key(new Date())];save();render()}
   else if(a==='pt'){pt=b.dataset.v;render()}
+  else if(a==='goal'){pn=$('#pname').value;pg=b.dataset.v;render()}
+  else if(a==='saveprofile'){const nm=$('#pname').value.trim().slice(0,30);S.profile={name:nm,goal:pg};save();editing=false;pn=null;applyGoal();render()}
+  else if(a==='editprofile'){editing=true;pn=null;pg=(S.profile&&S.profile.goal)||'genel';render()}
   else if(a==='addlog'){const kg=$('#kg').value,bel=$('#bel').value;if(!kg&&!bel)return;S.log.push({k:key(new Date()),kg,bel});save();render()}
 });
 document.addEventListener('change',e=>{
